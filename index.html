@@ -125,7 +125,7 @@ button:hover{filter:brightness(1.25)}button:active{transform:translateY(2px)}
 <div id="tools"><button id="music" aria-label="Mute music" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5L21 2V16a4 3 0 1 1-2-2.6V7l-9 2v10a4 3 0 1 1-2-2.6Z"/><path class="slash" stroke="#33170a" stroke-width="5" d="M2 2L22 22"/><path class="slash" stroke="currentColor" stroke-width="2.5" d="M2 2L22 22"/></svg></button><button id="audio" title="Sound effects" aria-label="Toggle sound effects"><svg viewBox="0 0 24 24"><path d="M3 9h4l6-5v16l-6-5H3z"/><path id="sound" fill="none" stroke="currentColor" stroke-width="2" d="M16 8q4 4 0 8M19 5q7 7 0 14"/></svg></button><button id="pause" aria-label="Pause" hidden>Ⅱ</button></div>
 <div id="wall" class="hud"><span id="hp">350</span>FORT WALL<div class="track"><div id="bar"></div></div><div id="progress" hidden><span id="level"></span><span id="boost"></span><div class="track"><div id="xp"></div></div><div id="slots"></div></div></div>
 <div id="banner"></div>
-<div id="menu" hidden><form id="record" hidden><input aria-label="Captain name" id="captain" placeholder="Captain name" maxlength="12" autocomplete="off" required> <button id="submitScore" type="submit">Save score</button></form><button id="play">OPEN FIRE</button><button id="returnHome" hidden>MENU</button><div id="hint">Aim with mouse or touch · Auto-fire</div></div>
+<div id="menu" hidden><form id="record" hidden><input aria-label="Name" id="captain" placeholder="Name" maxlength="12" autocomplete="off" required> <button id="submitScore" type="submit">Save score</button></form><button id="play">OPEN FIRE</button><button id="returnHome" hidden>MENU</button><div id="hint">Aim with mouse or touch · Auto-fire</div></div>
 <div id="reserve" hidden></div><div id="miracle" aria-hidden="true"></div>
 <section id="upgrade" hidden><div id="choiceTitle"></div><div id="choices"></div><div id="rollFoot"><button id="spin">STOP</button><div id="jackpot" hidden role="status"></div></div></section><output id="draws" hidden style="position:absolute;top:3%;left:50%;transform:translateX(-50%);background:#10171cdb;color:#ffe1ac;padding:.55em;font:14px monospace;pointer-events:none"></output><section id="cover" aria-label="Malacca Has Fallen">
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1672 940.5" preserveAspectRatio="none" width="1672" height="940.5" font-family="Georgia, Times New Roman, serif" letter-spacing="0" font-weight="bold" text-anchor="middle">
@@ -216,14 +216,14 @@ const TITANS={
  dart:{label:'DART',shots:.3,spd:270,r:50,dmg:18,exp:16,pts:38,col:'#ffcc53'},
  quick:{label:'CUTTER',shots:2,spd:62,r:72,dmg:16,exp:20,pts:28,col:'#d9c68f'},
  running:{label:'RAIDER',shots:1,spd:90,r:72,dmg:14,exp:16,pts:24,col:'#e0d090'},
- boss:{label:'Flor de la Mar',shots:18,spd:18,r:78,dmg:55,exp:120,pts:220,col:'#7b332d'}
+ boss:{label:'FLOR DE LA MAR',shots:18,spd:18,r:78,dmg:55,exp:120,pts:220,col:'#7b332d'}
 };
 const missions=[
  ['First Contact','eeeee'],
  ['Incoming Fleet','ememeem'],
  ['Fast Raiders','emqqemqdq'],
  ['Heavy Assault','mtqermqtdeq'],
- ['Flor de la Mar','mebeqeme'],
+ ['FLOR DE LA MAR','mebeqeme'],
  ['Counterattack','qerrdtmqedrrtqqm'],
  ['Ambush','qmrdrqtmrrrttqmtdqrr'],
  ['Iron Fleet','tmtqrdrtqmttqrrdmqtq'],
