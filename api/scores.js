@@ -3,13 +3,15 @@ import {createHmac,randomBytes,timingSafeEqual} from 'node:crypto';
 
 const path='malaca1511-3d/top10-v1.json';
 const access='private';
+const stores=Object.keys(process.env).filter(key=>key.endsWith('_BLOB_READ_WRITE_TOKEN'));
+const token=process.env.BLOB_READ_WRITE_TOKEN||(stores.length===1?process.env[stores[0]]:undefined);
 async function read(){
- const result=await get(path,{access,useCache:false});
+ const result=await get(path,{token,access,useCache:false});
  if(!result)return null;
  return {data:await new Response(result.stream).json(),etag:result.blob.etag};
 }
 async function write(data,etag){
- await put(path,JSON.stringify(data),{access,contentType:'application/json',addRandomSuffix:false,allowOverwrite:!!etag,...(etag?{ifMatch:etag}:{})});
+ await put(path,JSON.stringify(data),{token,access,contentType:'application/json',addRandomSuffix:false,allowOverwrite:!!etag,...(etag?{ifMatch:etag}:{})});
 }
 const top=data=>data.rows.slice(0,10);
 const sign=(key,id)=>createHmac('sha256',key).update(id).digest('hex');
@@ -17,6 +19,7 @@ const fresh=()=>randomBytes(16).toString('hex');
 export default async function handler(req,res){
  res.setHeader('Cache-Control','no-store');
  const reply=(code,body)=>res.status(code).json(body);
+ if(!token)return reply(503,{error:'Leaderboard unavailable',reason:'storage_not_connected'});
  try{
   if(req.method==='GET'){
    let board=await read();
@@ -59,5 +62,11 @@ export default async function handler(req,res){
    }
    return reply(200,{rows:top(data),rank:data.rows.findIndex(same)+1||null});
   }
- }catch{ return reply(503,{error:'Leaderboard unavailable'}); }
+ }catch(err){
+  const reason=/private|public/i.test(err.message)?'storage_access_mode':
+   /forbidden|unauthorized|denied/i.test(err.message)?'storage_permission':
+   /token/i.test(err.message)?'storage_credentials':err.constructor.name.replace(/[^A-Za-z]/g,'').slice(0,48);
+  console.error('Leaderboard storage error',reason);
+  return reply(503,{error:'Leaderboard unavailable',reason});
+ }
 }
