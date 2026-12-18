@@ -125,7 +125,7 @@ button:hover{filter:brightness(1.25)}button:active{transform:translateY(2px)}
 <div id="tools"><button id="music" aria-label="Mute music" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5L21 2V16a4 3 0 1 1-2-2.6V7l-9 2v10a4 3 0 1 1-2-2.6Z"/><path class="slash" stroke="#33170a" stroke-width="5" d="M2 2L22 22"/><path class="slash" stroke="currentColor" stroke-width="2.5" d="M2 2L22 22"/></svg></button><button id="audio" title="Sound effects" aria-label="Toggle sound effects"><svg viewBox="0 0 24 24"><path d="M3 9h4l6-5v16l-6-5H3z"/><path id="sound" fill="none" stroke="currentColor" stroke-width="2" d="M16 8q4 4 0 8M19 5q7 7 0 14"/></svg></button><button id="pause" aria-label="Pause" hidden>Ⅱ</button></div>
 <div id="wall" class="hud"><span id="hp">350</span>FORT WALL<div class="track"><div id="bar"></div></div><div id="progress" hidden><span id="level"></span><span id="boost"></span><div class="track"><div id="xp"></div></div><div id="slots"></div></div></div>
 <div id="banner"></div>
-<div id="menu" hidden><form id="record" hidden><input aria-label="Captain name" id="captain" placeholder="Captain name" maxlength="12" autocomplete="off" required> <button type="submit">Save score</button></form><button id="play">OPEN FIRE</button><button id="returnHome" hidden>MENU</button><div id="hint">Aim with mouse or touch · Auto-fire</div></div>
+<div id="menu" hidden><form id="record" hidden><input aria-label="Captain name" id="captain" placeholder="Captain name" maxlength="12" autocomplete="off" required> <button id="submitScore" type="submit">Save score</button></form><button id="play">OPEN FIRE</button><button id="returnHome" hidden>MENU</button><div id="hint">Aim with mouse or touch · Auto-fire</div></div>
 <div id="reserve" hidden></div><div id="miracle" aria-hidden="true"></div>
 <section id="upgrade" hidden><div id="choiceTitle"></div><div id="choices"></div><div id="rollFoot"><button id="spin">STOP</button><div id="jackpot" hidden role="status"></div></div></section><output id="draws" hidden style="position:absolute;top:3%;left:50%;transform:translateX(-50%);background:#10171cdb;color:#ffe1ac;padding:.55em;font:14px monospace;pointer-events:none"></output><section id="cover" aria-label="Malacca Has Fallen">
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1672 940.5" preserveAspectRatio="none" width="1672" height="940.5" font-family="Georgia, Times New Roman, serif" letter-spacing="0" font-weight="bold" text-anchor="middle">
@@ -160,7 +160,7 @@ button:hover{filter:brightness(1.25)}button:active{transform:translateY(2px)}
  <text y="16" font-size="49" letter-spacing="4" stroke="#502006" stroke-width="1" fill="#ffdc89">START</text>
 </g>
 <g fill="#391f0f" transform="translate(40 42)">
- <text x="1385" y="268" font-size="43" letter-spacing="1">Top Scorers</text>
+ <text id="boardHeading" x="1385" y="268" font-size="43" letter-spacing="1">Top Scorers</text>
  <path d="M1192 287H1578M1192 635H1578" stroke="#673b18" stroke-width="2"/>
  <path d="M1375 287l10 -6 10 6 -10 6Z M1375 635l10 -6 10 6 -10 6Z"/>
  <g id="ranksList" font-size="25"></g>
@@ -1537,9 +1537,32 @@ function useHelp(key){
 }
 $('reserve').onclick=e=>useHelp(e.target.closest('button[data-help]')?.dataset.help);
 const boardKey='malacca3d.best.v1';
-let board=[],sessionOnly=false;
+const publicBoard=window.location?.protocol==='https:'||window.location?.protocol==='http:';
+let board=[],sessionOnly=false,runTicket,posting=false,boardRequest=0;
+async function scoresApi(path='',body){
+ const response=await fetch('/api/scores'+path,{cache:'no-store',signal:AbortSignal.timeout(12000),
+  ...(body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{})});
+ const data=await response.json();
+ if(!response.ok)throw new Error(data.error||'Leaderboard unavailable');
+ return data
+}
+function showPublicRows(rows){
+ if(!Array.isArray(rows))throw new Error('Leaderboard unavailable');
+ board=rows.filter(r=>validName(r?.name)&&Number.isSafeInteger(r.score)&&r.score>0).slice(0,10);
+ drawRanks()
+}
+async function refreshBoard(){
+ if(!publicBoard||posting)return;
+ const id=++boardRequest;
+ try{
+  const data=await scoresApi();
+  if(id===boardRequest)showPublicRows(data.rows)
+ }catch{
+  if(id===boardRequest)$('boardHeading').textContent='Scores offline'
+ }
+}
 const validName=name=>typeof name==='string'&&/^[\p{L}\p{N} _-]{1,12}$/u.test(name)&&/[\p{L}\p{N}]/u.test(name);
-try{
+if(!publicBoard)try{
  const saved=JSON.parse(localStorage.getItem(boardKey)||'[]');
  if(Array.isArray(saved))board=saved.filter(r=>validName(r?.name)&&Number.isSafeInteger(r.score)&&r.score>0).sort((a,b)=>b.score-a.score).slice(0,10)
 }catch{sessionOnly=true}
@@ -1555,18 +1578,41 @@ function drawRanks(){
   markup+='<text x="1572" text-anchor="end" font-size="23">'+(r?r.score.toLocaleString('en-US'):'—')+'</text></g>'
  }
  $('ranksList').innerHTML=markup;
+ if(publicBoard)$('boardHeading').textContent='Global Top 10';
  $('storageNote').textContent=sessionOnly?'THIS SESSION':'ON THIS DEVICE'
 }
 function home(){
  phase='title';updateMusic();clearFleet();$('labels').hidden=true;
  $('menu').hidden=true;$('cover').hidden=false;$('draws').hidden=true;
- drawRanks()
+ drawRanks();refreshBoard()
 }
 $('returnHome').onclick=home;$('begin').onclick=start;
-$('record').onsubmit=e=>{
+$('record').onsubmit=async e=>{
  e.preventDefault();if(phase!=='done'||score<=0)return;
  const name=$('captain').value.trim().normalize('NFC');
  if(!validName(name)){$('hint').textContent='Use 1–12 letters or numbers';return}
+ if(publicBoard){
+  if(posting)return;
+  posting=true;boardRequest++;
+  const run=runTicket,points=score,stageNumber=wave;
+  $('submitScore').disabled=true;$('hint').textContent='Saving…';
+  try{
+   const ticket=await run;
+   if(!ticket)throw new Error('No ticket');
+   const data=await scoresApi('',{name,score:points,wave:stageNumber,ticket});
+   showPublicRows(data.rows);
+   if(phase==='done'&&run===runTicket)home()
+  }catch(err){
+   if(phase==='done'&&run===runTicket){
+    if(err.message==='Score already posted'){home()}
+    else $('hint').textContent=err.message==='No ticket'?'Offline run · Score not posted':'Score not posted · Try again'
+   }
+  }finally{
+   posting=false;$('submitScore').disabled=false;
+   if(phase==='title')refreshBoard()
+  }
+  return
+ }
  const previous=board.find(r=>r.name.toLowerCase()===name.toLowerCase());
  if(previous)previous.score=max(previous.score,score);
  else board.push({name,score});
@@ -1575,6 +1621,13 @@ $('record').onsubmit=e=>{
  home()
 };
 drawRanks();
+if(publicBoard){
+ $('submitScore').textContent='Post score';
+ refreshBoard();
+ const refreshTitle=()=>{if(phase==='title'&&!document.hidden)refreshBoard()};
+ document.addEventListener('visibilitychange',refreshTitle);
+ setInterval(refreshTitle,60000)
+}
 if(!musicMuted)unlock(false);
 updateMusic();
 function start(){
@@ -1582,6 +1635,7 @@ function start(){
  $('cover').hidden=true;$('record').hidden=true;$('returnHome').hidden=true;$('menu').className='';
  unlock();$('menu').hidden=true;$('pause').hidden=false;
  if(phase==='paused'){phase='play';return}
+ if(publicBoard)runTicket=scoresApi('?start=1').then(data=>data.ticket).catch(()=>null);
  clearFleet();delay=notice=recoil=0;aim.set(-20,0,-9);resetRun();refreshReserve();updateMusic();equipment();
  $('progress').hidden=false;$('labels').hidden=false
 }
