@@ -216,14 +216,14 @@ const TITANS={
  dart:{label:'DART',shots:.3,spd:270,r:50,dmg:18,exp:16,pts:38,col:'#ffcc53'},
  quick:{label:'CUTTER',shots:2,spd:62,r:72,dmg:16,exp:20,pts:28,col:'#d9c68f'},
  running:{label:'RAIDER',shots:1,spd:90,r:72,dmg:14,exp:16,pts:24,col:'#e0d090'},
- boss:{label:'FLAGSHIP',shots:18,spd:18,r:78,dmg:55,exp:120,pts:220,col:'#7b332d'}
+ boss:{label:'Flor de la Mar',shots:18,spd:18,r:78,dmg:55,exp:120,pts:220,col:'#7b332d'}
 };
 const missions=[
  ['First Contact','eeeee'],
  ['Incoming Fleet','ememeem'],
  ['Fast Raiders','emqqemqdq'],
  ['Heavy Assault','mtqermqtdeq'],
- ['The Flagship','mebeqeme'],
+ ['Flor de la Mar','mebeqeme'],
  ['Counterattack','qerrdtmqedrrtqqm'],
  ['Ambush','qmrdrqtmrrrttqmtdqrr'],
  ['Iron Fleet','tmtqrdrtqmttqrrdmqtq'],
@@ -1344,7 +1344,7 @@ function moveEnemy(e,dt){
     if(e.dead||base.hp<=0)return
    }
   }else if(e.reload<=0){
-   e.charge=VOLLEY_TIME;e.guard=e.guardMax=Math.ceil(e.max*(wave===5?.10:.095));message('HIT FLAGSHIP TO INTERRUPT')
+   e.charge=VOLLEY_TIME;e.guard=e.guardMax=Math.ceil(e.max*(wave===5?.10:.095));message('HIT FLOR DE LA MAR TO INTERRUPT')
   }
  }
  if(e.atWall){
